@@ -79,15 +79,22 @@ class DashboardController extends Controller
             'days' => 30,
         ]));
 
-        $monthlyRegistrations = collect(range(0, 7))->map(function ($i) use ($modules) {
+        // One query per module instead of one per module per month.
+        $monthFrom = now()->startOfMonth()->subMonths(7)->toDateString();
+        $registeredPerMonth = collect();
+
+        foreach ($modules as $module) {
+            $registeredPerMonth = $registeredPerMonth->concat($this->registrationDates($module, $monthFrom));
+        }
+
+        $registeredPerMonth = $registeredPerMonth
+            ->map(fn ($d) => Carbon::parse($d)->format('Y-m'))
+            ->countBy();
+
+        $monthlyRegistrations = collect(range(0, 7))->map(function ($i) use ($registeredPerMonth) {
             $month = now()->startOfMonth()->subMonths(7 - $i);
-            $count = 0;
 
-            foreach ($modules as $module) {
-                $count += $this->registrationsFor($module, $month);
-            }
-
-            return ['label' => $month->format('M'), 'count' => $count];
+            return ['label' => $month->format('M'), 'count' => (int) ($registeredPerMonth[$month->format('Y-m')] ?? 0)];
         });
         $maxMonthly = max($monthlyRegistrations->max('count'), 1);
 
@@ -357,13 +364,13 @@ class DashboardController extends Controller
         ];
     }
 
-    protected function registrationsFor(string $module, Carbon $month): int
+    protected function registrationDates(string $module, string $from): Collection
     {
         return match ($module) {
-            'tricycle' => Tricycle::whereYear('date_registered', $month->year)->whereMonth('date_registered', $month->month)->count(),
-            'potpot' => Potpot::whereYear('date_registered', $month->year)->whereMonth('date_registered', $month->month)->count(),
-            'tanod' => Tanod::whereYear('created_at', $month->year)->whereMonth('created_at', $month->month)->count(),
-            default => 0,
+            'tricycle' => Tricycle::where('date_registered', '>=', $from)->pluck('date_registered'),
+            'potpot' => Potpot::where('date_registered', '>=', $from)->pluck('date_registered'),
+            'tanod' => Tanod::where('created_at', '>=', $from)->pluck('created_at'),
+            default => collect(),
         };
     }
 

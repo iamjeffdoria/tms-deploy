@@ -31,6 +31,8 @@
 
             <x-id-card-delete-confirm-modal />
 
+            <x-id-card-delete-all-modal />
+
             <div id="id-card-edit-modals">
                 <x-id-card-edit-modal />
             </div>

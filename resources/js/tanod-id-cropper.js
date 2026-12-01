@@ -1,5 +1,16 @@
-import Cropper from 'cropperjs';
-import 'cropperjs/dist/cropper.css';
+let Cropper = null;
+
+// Only downloaded the first time someone actually crops a photo.
+async function loadCropper() {
+    if (!Cropper) {
+        const [module] = await Promise.all([
+            import('cropperjs'),
+            import('cropperjs/dist/cropper.css'),
+        ]);
+        Cropper = module.default;
+    }
+    return Cropper;
+}
 
 // Matches the photo frame on the printed card: 31% x 30% of a 3.4in x 4.75in card.
 const RATIO = (31 * 3.4) / (30 * 4.75); // ~0.7396
@@ -33,7 +44,8 @@ function openTanodIdCropper(input) {
     openModal('tanod-id-crop-modal');
 
     const img = document.getElementById('tanod-id-crop-image');
-    img.onload = () => {
+    img.onload = async () => {
+        await loadCropper();
         if (cropper) cropper.destroy();
         cropper = new Cropper(img, {
             aspectRatio: RATIO,

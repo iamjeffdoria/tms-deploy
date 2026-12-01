@@ -44,13 +44,7 @@ Route::get('/storage/{path}', function (string $path) {
     $data = @file_get_contents($full);
 
     if ($data === false) {
-        return response()->json([
-            'full' => $full,
-            'is_file' => is_file($full),
-            'file_exists' => file_exists($full),
-            'dir_exists' => is_dir(dirname($full)),
-            'dir_list' => is_dir(dirname($full)) ? scandir(dirname($full)) : null,
-        ], 404);
+        abort(404);
     }
 
     $mimes = [
@@ -61,8 +55,9 @@ Route::get('/storage/{path}', function (string $path) {
 
     return response($data, 200, [
         'Content-Type' => $mimes[$ext] ?? 'application/octet-stream',
+        'Cache-Control' => 'public, max-age=604800',
     ]);
-})->where('path', '.*');
+})->where('path', '.*')->withoutMiddleware('web');
 
 // Guest-only: show and submit the login form
 Route::middleware('guest')->group(function () {
@@ -109,6 +104,7 @@ Route::middleware(['auth', 'role:potpot_admin'])->group(function () {
 
     Route::get('/admin/potpot/id-cards', [IdCardController::class, 'index'])->name('potpot.id-cards');
     Route::post('/admin/potpot/id-cards', [IdCardController::class, 'store'])->name('potpot.id-cards.store');
+    Route::delete('/admin/potpot/id-cards/delete-all', [IdCardController::class, 'destroyAll'])->name('potpot.id-cards.destroy-all');
     Route::put('/admin/potpot/id-cards/{idCard}', [IdCardController::class, 'update'])->name('potpot.id-cards.update');
     Route::delete('/admin/potpot/id-cards/{idCard}', [IdCardController::class, 'destroy'])->name('potpot.id-cards.destroy');
     Route::get('/admin/potpot/id-cards/{idCard}/print', [IdCardController::class, 'print'])->name('potpot.id-cards.print');

@@ -96,6 +96,20 @@ class IdCardController extends Controller
         return redirect()->route('potpot.id-cards')->with('success', 'ID card removed successfully.');
     }
 
+    public function destroyAll()
+    {
+        $count = IdCard::count();
+        $photos = IdCard::whereNotNull('photo_path')->pluck('photo_path')->all();
+
+        IdCard::query()->delete();
+
+        if ($photos) {
+            Storage::disk('public')->delete($photos);
+        }
+
+        return redirect()->route('potpot.id-cards')->with('success', "{$count} ID cards deleted.");
+    }
+
     public function print(IdCard $idCard)
     {
         return view('admin.id-card-print', compact('idCard'));
