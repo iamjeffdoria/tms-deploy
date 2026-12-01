@@ -53,6 +53,8 @@
 
             <x-tanod-id-crop-modal />
 
+            <x-tanod-id-delete-confirm-modal />
+
             <form id="tanod-id-filter-form" method="GET" action="{{ route('tanod.id') }}"></form>
 
             <div class="hidden lg:block rounded-2xl border border-gray-200 bg-white overflow-x-auto">

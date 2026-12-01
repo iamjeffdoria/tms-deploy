@@ -217,3 +217,23 @@ function submitPendingTanodDelete() {
     }
 }
 window.submitPendingTanodDelete = submitPendingTanodDelete;
+
+let pendingTanodIdDeleteForm = null;
+
+function confirmTanodIdDelete(formId, name) {
+    pendingTanodIdDeleteForm = document.getElementById(formId);
+
+    const nameEl = document.getElementById('delete-tanod-id-confirm-name');
+    if (nameEl) nameEl.textContent = name;
+
+    openModal('delete-tanod-id-confirm-modal');
+}
+window.confirmTanodIdDelete = confirmTanodIdDelete;
+
+function submitPendingTanodIdDelete() {
+    if (pendingTanodIdDeleteForm) {
+        pendingTanodIdDeleteForm.submit();
+        pendingTanodIdDeleteForm = null;
+    }
+}
+window.submitPendingTanodIdDelete = submitPendingTanodIdDelete;

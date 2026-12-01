@@ -135,6 +135,17 @@ return redirect()->route('tanod.id')->with('success', 'Tanod ID added successful
         return redirect()->route('tanod.id')->with('success', 'Tanod ID updated successfully.');
     }
 
+    public function destroyId(TanodId $tanodId)
+    {
+        if ($tanodId->photo_path) {
+            Storage::disk('public')->delete($tanodId->photo_path);
+        }
+
+        $tanodId->delete();
+
+        return redirect()->route('tanod.id')->with('success', 'Tanod ID removed successfully.');
+    }
+
     public function importIds(Request $request)
     {
         $request->validate([
